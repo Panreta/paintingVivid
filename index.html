@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta
       name="description"
-      content="A calm, sunlit gallery of six paintings and sculptures. 日光画廊：六件作品的静谧横滑展厅。"
+      content="A calm, sunlit gallery with original artworks and AI poetry-philosophy paintings. 日光画廊：原作馆与诗哲画馆。"
     />
     <title>Sunlit Gallery · 日光画廊</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -21,9 +21,42 @@
     <div class="linen" aria-hidden="true"></div>
 
     <header class="site-header">
-      <p class="kicker">Sunlit Gallery</p>
+      <div class="header-bar">
+        <p class="kicker">Sunlit Gallery</p>
+        <button
+          class="bgm-btn"
+          id="toggle-bgm"
+          type="button"
+          aria-pressed="false"
+          aria-label="Toggle background music"
+        >
+          BGM · 音乐
+        </button>
+      </div>
       <h1>日光画廊</h1>
-      <p class="lede">六件作品，静静排开。左右滑动，点开一幅，让光与风慢慢进来。</p>
+      <div class="mode-switch" role="tablist" aria-label="Gallery mode">
+        <button
+          class="mode-btn is-active"
+          id="mode-originals"
+          type="button"
+          role="tab"
+          aria-selected="true"
+          data-gallery="originals"
+        >
+          原作馆 · Original Artworks
+        </button>
+        <button
+          class="mode-btn"
+          id="mode-ai"
+          type="button"
+          role="tab"
+          aria-selected="false"
+          data-gallery="ai"
+        >
+          诗哲画馆 · AI Paintings
+        </button>
+      </div>
+      <p class="lede" id="gallery-lede">四件原作，静静排开。左右滑动，点开一幅，看清画面本身。</p>
     </header>
 
     <main id="gallery" class="gallery" aria-label="Horizontal artwork gallery">
@@ -58,19 +91,33 @@
     >
       <div class="detail-bar">
         <button class="text-btn" id="close-detail" type="button">
-          ← Back to gallery · 返回
+          ← Back · 返回
         </button>
-        <button class="text-btn" id="toggle-motion" type="button" aria-pressed="false">
-          Pause animation · 暂停
-        </button>
+        <div class="detail-actions">
+          <button class="text-btn" id="toggle-motion" type="button" aria-pressed="false">
+            Pause · 暂停
+          </button>
+          <button
+            class="bgm-btn bgm-btn-inline"
+            id="toggle-bgm-detail"
+            type="button"
+            aria-pressed="false"
+            aria-label="Toggle background music"
+          >
+            BGM · 音乐
+          </button>
+        </div>
       </div>
 
       <div class="detail-layout">
         <div class="detail-stage" id="detail-stage">
           <div class="detail-frame" id="detail-frame">
-            <div class="kenburns" id="kenburns">
-              <img id="detail-image" alt="" decoding="async" />
-              <canvas id="atmosphere" aria-hidden="true"></canvas>
+            <div class="frame-clip" id="frame-clip">
+              <div class="kenburns" id="kenburns">
+                <img id="detail-image" alt="" decoding="async" />
+                <canvas id="atmosphere" aria-hidden="true"></canvas>
+                <div class="sheen" id="sheen" aria-hidden="true"></div>
+              </div>
             </div>
           </div>
         </div>
@@ -80,6 +127,7 @@
     </section>
 
     <script src="data/artworks.js"></script>
+    <script src="audio.js"></script>
     <script src="app.js"></script>
   </body>
 </html>

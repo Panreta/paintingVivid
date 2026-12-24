@@ -1,5 +1,5 @@
 (() => {
-  const artworks = window.ARTWORKS || [];
+  const galleries = window.GALLERIES || {};
   const carousel = document.getElementById("carousel");
   const dotsEl = document.getElementById("dots");
   const prevBtn = document.querySelector(".nav-btn.prev");
@@ -8,12 +8,22 @@
   const detailImage = document.getElementById("detail-image");
   const detailCopy = document.getElementById("detail-copy");
   const detailFrame = document.getElementById("detail-frame");
+  const detailStage = document.getElementById("detail-stage");
   const kenburns = document.getElementById("kenburns");
   const canvas = document.getElementById("atmosphere");
+  const sheen = document.getElementById("sheen");
   const closeBtn = document.getElementById("close-detail");
   const motionBtn = document.getElementById("toggle-motion");
+  const bgmButtons = [
+    document.getElementById("toggle-bgm"),
+    document.getElementById("toggle-bgm-detail"),
+  ].filter(Boolean);
+  const ledeEl = document.getElementById("gallery-lede");
+  const modeButtons = [...document.querySelectorAll(".mode-btn")];
   const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 
+  let galleryId = "originals";
+  let artworks = galleries.originals ? galleries.originals.works : [];
   let activeIndex = 0;
   let dragging = false;
   let dragMoved = false;
@@ -24,6 +34,7 @@
   let motionPaused = reduceMotion.matches;
   let atmosphere = null;
   let lastFocus = null;
+  const tilt = { tx: 0, ty: 0, cx: 0, cy: 0, raf: 0, hovering: false };
 
   function slideEls() {
     return [...carousel.querySelectorAll(".slide")];
@@ -238,18 +249,25 @@
     bits.push(`<h2 id="detail-title">${escapeHtml(art.title)}</h2>`);
     bits.push(`<p class="zh-title">${escapeHtml(art.titleZh)}</p>`);
     bits.push(`<p class="meta-line">${escapeHtml(art.type)}</p>`);
-    bits.push(`<p class="meta-line">${escapeHtml(subtitle(art))}</p>`);
+    if (subtitle(art)) {
+      bits.push(`<p class="meta-line">${escapeHtml(subtitle(art))}</p>`);
+    }
     if (art.location) {
       bits.push(`<p class="meta-line">${escapeHtml(art.location)}</p>`);
     }
-    bits.push(`<p class="note">${escapeHtml(art.note)}</p>`);
+    if (art.note) {
+      bits.push(`<p class="note">${escapeHtml(art.note)}</p>`);
+    }
+    if (art.inspiredBy) {
+      bits.push(`<p class="inspired">${escapeHtml(art.inspiredBy)}</p>`);
+    }
     if (art.link) {
       bits.push(
         `<a class="source-link" href="${escapeHtml(art.link)}" target="_blank" rel="noopener noreferrer">Artwork source · 作品来源</a>`
       );
     }
 
-    if (art.philosophy) {
+    if (galleryId === "ai" && art.philosophy) {
       const p = art.philosophy;
       bits.push(`<section class="block"><h3>Philosophy · 哲思</h3>`);
       if (p.original) {
@@ -266,7 +284,7 @@
       bits.push(`<p class="attribution">${escapeHtml(p.attribution)}</p></section>`);
     }
 
-    if (art.poem) {
+    if (galleryId === "ai" && art.poem) {
       const poem = art.poem;
       const heading = [poem.author, poem.title, poem.year, poem.note]
         .filter(Boolean)
@@ -293,9 +311,7 @@
 
   function updateMotionButton() {
     motionBtn.setAttribute("aria-pressed", motionPaused ? "true" : "false");
-    motionBtn.textContent = motionPaused
-      ? "Play animation · 播放"
-      : "Pause animation · 暂停";
+    motionBtn.textContent = motionPaused ? "Play · 播放" : "Pause · 暂停";
   }
 
   function applyMotionState() {
@@ -304,6 +320,61 @@
     if (atmosphere) atmosphere.resize();
     if (atmosphere) atmosphere.setPlaying(playing);
     updateMotionButton();
+  }
+
+  function resetDetailScroll() {
+    detailCopy.scrollTop = 0;
+    detail.scrollTop = 0;
+    const layout = detail.querySelector(".detail-layout");
+    if (layout) layout.scrollTop = 0;
+  }
+
+  function applyTilt() {
+    const rx = (-tilt.cy * 8).toFixed(2);
+    const ry = (tilt.cx * 10).toFixed(2);
+    detailFrame.style.transform = `rotateX(${rx}deg) rotateY(${ry}deg)`;
+    detailFrame.style.boxShadow = `${(-tilt.cx * 28).toFixed(1)}px ${(22 + tilt.cy * 16).toFixed(1)}px 54px rgba(78, 58, 32, 0.22)`;
+    const sheenX = 50 + tilt.cx * 46;
+    const sheenY = 38 + tilt.cy * 36;
+    sheen.style.setProperty("--sheen-x", `${sheenX}%`);
+    sheen.style.setProperty("--sheen-y", `${sheenY}%`);
+    canvas.style.transform = `translateZ(26px)`;
+  }
+
+  function tickTilt() {
+    tilt.cx += (tilt.tx - tilt.cx) * 0.12;
+    tilt.cy += (tilt.ty - tilt.cy) * 0.12;
+    applyTilt();
+    const settled =
+      Math.abs(tilt.tx - tilt.cx) < 0.002 && Math.abs(tilt.ty - tilt.cy) < 0.002;
+    if (!settled || tilt.hovering) {
+      tilt.raf = requestAnimationFrame(tickTilt);
+    } else {
+      tilt.raf = 0;
+      detailFrame.style.transform = "";
+      detailFrame.style.boxShadow = "";
+      canvas.style.transform = "translateZ(26px)";
+    }
+  }
+
+  function startTiltLoop() {
+    if (!tilt.raf) tilt.raf = requestAnimationFrame(tickTilt);
+  }
+
+  function resetTilt(immediate = false) {
+    tilt.tx = 0;
+    tilt.ty = 0;
+    tilt.hovering = false;
+    if (immediate || reduceMotion.matches) {
+      tilt.cx = 0;
+      tilt.cy = 0;
+      if (tilt.raf) cancelAnimationFrame(tilt.raf);
+      tilt.raf = 0;
+      detailFrame.style.transform = "";
+      detailFrame.style.boxShadow = "";
+      return;
+    }
+    startTiltLoop();
   }
 
   function openDetail(index) {
@@ -319,6 +390,7 @@
     renderDetailCopy(art);
     detail.hidden = false;
     resetDetailScroll();
+    resetTilt(true);
     requestAnimationFrame(() => {
       detail.classList.add("is-open");
       resetDetailScroll();
@@ -333,24 +405,17 @@
     }
   }
 
-  function resetDetailScroll() {
-    detailCopy.scrollTop = 0;
-    detail.scrollTop = 0;
-    const layout = detail.querySelector(".detail-layout");
-    if (layout) layout.scrollTop = 0;
-  }
-
   function closeDetail() {
     stopAtmosphere();
     kenburns.classList.remove("is-playing");
     detail.classList.remove("is-open");
     resetDetailScroll();
+    resetTilt(true);
     document.body.classList.remove("detail-open");
-    detailFrame.style.transform = "";
     window.setTimeout(() => {
       if (!detail.classList.contains("is-open")) detail.hidden = true;
     }, 420);
-    if (location.hash) history.replaceState(null, "", location.pathname);
+    history.replaceState(null, "", `#${galleryId}`);
     scrollToIndex(activeIndex, false);
     if (lastFocus && lastFocus.focus) lastFocus.focus();
     else carousel.focus();
@@ -363,19 +428,22 @@
       applyMotionState();
     });
 
-    detail.addEventListener("pointermove", (event) => {
-      if (motionPaused || reduceMotion.matches) {
-        detailFrame.style.transform = "";
+    const onPointer = (event) => {
+      if (motionPaused || reduceMotion.matches || !detail.classList.contains("is-open")) {
         return;
       }
       const rect = detailFrame.getBoundingClientRect();
-      const x = (event.clientX - rect.left) / rect.width - 0.5;
-      const y = (event.clientY - rect.top) / rect.height - 0.5;
-      detailFrame.style.transform = `rotateY(${(x * 6).toFixed(2)}deg) rotateX(${(-y * 5).toFixed(2)}deg)`;
-    });
+      tilt.tx = (event.clientX - rect.left) / rect.width - 0.5;
+      tilt.ty = (event.clientY - rect.top) / rect.height - 0.5;
+      tilt.hovering = true;
+      startTiltLoop();
+    };
 
-    detail.addEventListener("pointerleave", () => {
-      detailFrame.style.transform = "";
+    detailStage.addEventListener("pointermove", onPointer);
+    detailStage.addEventListener("pointerdown", onPointer);
+    detailStage.addEventListener("pointerleave", () => resetTilt(false));
+    detailStage.addEventListener("pointerup", (event) => {
+      if (event.pointerType === "touch") resetTilt(false);
     });
   }
 
@@ -613,29 +681,90 @@
     return { resize, setPlaying, destroy };
   }
 
+  function setGallery(nextId, { keepHash = false } = {}) {
+    const gallery = galleries[nextId];
+    if (!gallery) return;
+    if (detail.classList.contains("is-open")) closeDetail();
+    galleryId = nextId;
+    artworks = gallery.works;
+    ledeEl.textContent = gallery.lede;
+    modeButtons.forEach((btn) => {
+      const on = btn.dataset.gallery === galleryId;
+      btn.classList.toggle("is-active", on);
+      btn.setAttribute("aria-selected", on ? "true" : "false");
+    });
+    renderGallery();
+    activeIndex = 0;
+    setActive(0);
+    requestAnimationFrame(() => scrollToIndex(0, false));
+    if (!keepHash) history.replaceState(null, "", `#${galleryId}`);
+  }
+
+  function bindModes() {
+    modeButtons.forEach((btn) => {
+      btn.addEventListener("click", () => setGallery(btn.dataset.gallery));
+    });
+  }
+
+  function syncBgmButtons(on) {
+    bgmButtons.forEach((btn) => {
+      btn.setAttribute("aria-pressed", on ? "true" : "false");
+      btn.classList.toggle("is-on", on);
+      btn.textContent = on ? "BGM on · 音乐开" : "BGM · 音乐";
+    });
+  }
+
+  function bindBgm() {
+    bgmButtons.forEach((btn) => {
+      btn.addEventListener("click", async () => {
+        if (!window.GalleryAudio) return;
+        const on = await window.GalleryAudio.toggle();
+        syncBgmButtons(on);
+      });
+    });
+  }
+
+  function findWork(id) {
+    for (const key of Object.keys(galleries)) {
+      const index = galleries[key].works.findIndex((art) => art.id === id);
+      if (index >= 0) return { galleryId: key, index };
+    }
+    return null;
+  }
+
   function openFromHash() {
     const id = location.hash.replace("#", "");
-    const index = artworks.findIndex((art) => art.id === id);
-    if (index >= 0) {
-      scrollToIndex(index, false);
-      openDetail(index);
+    if (!id || id === "originals") {
+      setGallery("originals", { keepHash: true });
+      return;
+    }
+    if (id === "ai") {
+      setGallery("ai", { keepHash: true });
+      return;
+    }
+    const found = findWork(id);
+    if (found) {
+      setGallery(found.galleryId, { keepHash: true });
+      scrollToIndex(found.index, false);
+      openDetail(found.index);
     }
   }
 
   function init() {
-    if (!artworks.length) return;
-    renderGallery();
+    if (!galleries.originals) return;
     bindCarousel();
     bindDetail();
     bindKeys();
-    setActive(0);
-    requestAnimationFrame(() => scrollToIndex(0, false));
+    bindModes();
+    bindBgm();
+    setGallery("originals", { keepHash: true });
     window.addEventListener("resize", () => scrollToIndex(activeIndex, false));
     reduceMotion.addEventListener("change", () => {
       if (reduceMotion.matches) motionPaused = true;
       if (detail.classList.contains("is-open")) applyMotionState();
     });
     openFromHash();
+    window.addEventListener("hashchange", openFromHash);
   }
 
   init();
