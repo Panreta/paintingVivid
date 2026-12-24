@@ -20,10 +20,16 @@
   ].filter(Boolean);
   const ledeEl = document.getElementById("gallery-lede");
   const modeButtons = [...document.querySelectorAll(".mode-btn")];
+  const restoreBtn = document.getElementById("restore-removed");
+  const removeBtn = document.getElementById("remove-artwork");
+  const removeConfirm = document.getElementById("remove-confirm");
+  const cancelRemoveBtn = document.getElementById("cancel-remove");
+  const confirmRemoveBtn = document.getElementById("confirm-remove");
   const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+  const HIDDEN_KEY = "paintingVivid.hiddenArtworks";
 
   let galleryId = "originals";
-  let artworks = galleries.originals ? galleries.originals.works : [];
+  let artworks = [];
   let activeIndex = 0;
   let dragging = false;
   let dragMoved = false;
@@ -41,7 +47,59 @@
   }
 
   function clampIndex(index) {
+    if (!artworks.length) return 0;
     return Math.max(0, Math.min(artworks.length - 1, index));
+  }
+
+  function knownArtworkIds() {
+    const ids = new Set();
+    Object.values(galleries).forEach((gallery) => {
+      (gallery.works || []).forEach((art) => ids.add(art.id));
+    });
+    return ids;
+  }
+
+  function loadHidden() {
+    try {
+      const raw = JSON.parse(localStorage.getItem(HIDDEN_KEY) || "[]");
+      if (!Array.isArray(raw)) return [];
+      const known = knownArtworkIds();
+      return [...new Set(raw.filter((id) => typeof id === "string" && known.has(id)))];
+    } catch {
+      return [];
+    }
+  }
+
+  function saveHidden(ids) {
+    try {
+      localStorage.setItem(HIDDEN_KEY, JSON.stringify(ids));
+    } catch {
+      /* Ignore storage failures in private browsing. */
+    }
+  }
+
+  function visibleWorks(gallery) {
+    const hidden = new Set(loadHidden());
+    return (gallery.works || []).filter((art) => !hidden.has(art.id));
+  }
+
+  function updateRestoreControl() {
+    const count = loadHidden().length;
+    restoreBtn.hidden = count === 0;
+    restoreBtn.textContent = `Restore removed · 恢复已移除 (${count})`;
+  }
+
+  function setRemoveConfirm(open) {
+    removeConfirm.hidden = !open;
+    removeBtn.hidden = open;
+  }
+
+  function updateNavState() {
+    const locked = artworks.length < 2;
+    prevBtn.disabled = locked;
+    nextBtn.disabled = locked;
+    prevBtn.hidden = artworks.length === 0;
+    nextBtn.hidden = artworks.length === 0;
   }
 
   function subtitle(art) {
@@ -49,6 +107,17 @@
   }
 
   function renderGallery() {
+    if (!artworks.length) {
+      carousel.innerHTML = `
+        <div class="empty-gallery">
+          <p>This gallery is quiet for now. · 此馆暂时空着。</p>
+          <button class="text-btn" id="restore-empty" type="button">Restore removed · 恢复已移除</button>
+        </div>`;
+      dotsEl.innerHTML = "";
+      updateNavState();
+      return;
+    }
+
     carousel.innerHTML = artworks
       .map(
         (art, index) => `
@@ -78,10 +147,12 @@
           `<button class="dot" type="button" role="tab" aria-label="${art.title}" data-index="${index}"></button>`
       )
       .join("");
+    updateNavState();
   }
 
   function nearestIndex() {
     const slides = slideEls();
+    if (!slides.length) return 0;
     const mid = carousel.getBoundingClientRect().left + carousel.clientWidth / 2;
     let best = 0;
     let bestDist = Infinity;
@@ -106,6 +177,7 @@
       if (on && upgrade) {
         if (img.getAttribute("src") !== img.dataset.full) {
           img.src = img.dataset.full;
+          img.addEventListener("load", () => recenterActive(false), { once: true });
         }
       } else if (!on && img.getAttribute("src") !== artworks[i].thumb) {
         img.src = artworks[i].thumb;
@@ -128,15 +200,23 @@
   }
 
   function scrollToIndex(index, smooth = true) {
+    if (!artworks.length) return;
     const slide = slideEls()[clampIndex(index)];
     if (!slide) return;
-    const left =
-      slide.offsetLeft - (carousel.clientWidth - slide.clientWidth) / 2;
+    const carouselRect = carousel.getBoundingClientRect();
+    const slideRect = slide.getBoundingClientRect();
+    const delta =
+      slideRect.left + slideRect.width / 2 - (carouselRect.left + carouselRect.width / 2);
+    const left = carousel.scrollLeft + delta;
     carousel.scrollTo({
       left,
       behavior: smooth && !reduceMotion.matches ? "smooth" : "auto",
     });
     setActive(index);
+  }
+
+  function recenterActive(smooth = false) {
+    scrollToIndex(activeIndex, smooth);
   }
 
   function onScroll() {
@@ -191,6 +271,10 @@
     window.addEventListener("pointercancel", endDrag);
 
     carousel.addEventListener("click", (event) => {
+      if (event.target.closest("#restore-empty")) {
+        restoreHidden();
+        return;
+      }
       const slide = event.target.closest(".slide");
       const index = slide ? Number(slide.dataset.index) : pressedIndex;
       pressedIndex = null;
@@ -388,6 +472,7 @@
       if (atmosphere) atmosphere.resize();
     };
     renderDetailCopy(art);
+    setRemoveConfirm(false);
     detail.hidden = false;
     resetDetailScroll();
     resetTilt(true);
@@ -405,24 +490,64 @@
     }
   }
 
-  function closeDetail() {
+  function closeDetail({ recenter = true } = {}) {
     stopAtmosphere();
     kenburns.classList.remove("is-playing");
     detail.classList.remove("is-open");
     resetDetailScroll();
     resetTilt(true);
+    setRemoveConfirm(false);
     document.body.classList.remove("detail-open");
     window.setTimeout(() => {
       if (!detail.classList.contains("is-open")) detail.hidden = true;
     }, 420);
     history.replaceState(null, "", `#${galleryId}`);
-    scrollToIndex(activeIndex, false);
+    if (recenter) scrollToIndex(activeIndex, false);
     if (lastFocus && lastFocus.focus) lastFocus.focus();
     else carousel.focus();
   }
 
+  function refreshGallery({ index = activeIndex } = {}) {
+    const gallery = galleries[galleryId];
+    if (!gallery) return;
+    artworks = visibleWorks(gallery);
+    renderGallery();
+    updateRestoreControl();
+    if (!artworks.length) {
+      activeIndex = 0;
+      return;
+    }
+    activeIndex = clampIndex(index);
+    setActive(activeIndex);
+    requestAnimationFrame(() => {
+      recenterActive(false);
+      requestAnimationFrame(() => recenterActive(false));
+    });
+  }
+
+  function hideCurrentArtwork() {
+    const art = artworks[activeIndex];
+    if (!art) return;
+    const hidden = loadHidden();
+    if (!hidden.includes(art.id)) hidden.push(art.id);
+    saveHidden(hidden);
+    const nextIndex = activeIndex;
+    closeDetail({ recenter: false });
+    refreshGallery({ index: nextIndex });
+  }
+
+  function restoreHidden() {
+    saveHidden([]);
+    if (detail.classList.contains("is-open")) closeDetail({ recenter: false });
+    refreshGallery({ index: 0 });
+  }
+
   function bindDetail() {
-    closeBtn.addEventListener("click", closeDetail);
+    closeBtn.addEventListener("click", () => closeDetail());
+    removeBtn.addEventListener("click", () => setRemoveConfirm(true));
+    cancelRemoveBtn.addEventListener("click", () => setRemoveConfirm(false));
+    confirmRemoveBtn.addEventListener("click", hideCurrentArtwork);
+    restoreBtn.addEventListener("click", restoreHidden);
     motionBtn.addEventListener("click", () => {
       motionPaused = !motionPaused;
       applyMotionState();
@@ -456,6 +581,7 @@
         }
         return;
       }
+      if (!artworks.length) return;
       if (event.key === "ArrowRight") {
         event.preventDefault();
         scrollToIndex(activeIndex + 1);
@@ -686,7 +812,7 @@
     if (!gallery) return;
     if (detail.classList.contains("is-open")) closeDetail();
     galleryId = nextId;
-    artworks = gallery.works;
+    artworks = visibleWorks(gallery);
     ledeEl.textContent = gallery.lede;
     modeButtons.forEach((btn) => {
       const on = btn.dataset.gallery === galleryId;
@@ -694,9 +820,13 @@
       btn.setAttribute("aria-selected", on ? "true" : "false");
     });
     renderGallery();
+    updateRestoreControl();
     activeIndex = 0;
-    setActive(0);
-    requestAnimationFrame(() => scrollToIndex(0, false));
+    if (artworks.length) setActive(0);
+    requestAnimationFrame(() => {
+      recenterActive(false);
+      requestAnimationFrame(() => recenterActive(false));
+    });
     if (!keepHash) history.replaceState(null, "", `#${galleryId}`);
   }
 
@@ -745,8 +875,13 @@
     const found = findWork(id);
     if (found) {
       setGallery(found.galleryId, { keepHash: true });
-      scrollToIndex(found.index, false);
-      openDetail(found.index);
+      const visibleIndex = artworks.findIndex((art) => art.id === id);
+      if (visibleIndex < 0) {
+        history.replaceState(null, "", `#${galleryId}`);
+        return;
+      }
+      scrollToIndex(visibleIndex, false);
+      openDetail(visibleIndex);
     }
   }
 
@@ -758,7 +893,11 @@
     bindModes();
     bindBgm();
     setGallery("originals", { keepHash: true });
-    window.addEventListener("resize", () => scrollToIndex(activeIndex, false));
+    window.addEventListener("resize", () => recenterActive(false));
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(() => recenterActive(false));
+    }
+    window.addEventListener("load", () => recenterActive(false));
     reduceMotion.addEventListener("change", () => {
       if (reduceMotion.matches) motionPaused = true;
       if (detail.classList.contains("is-open")) applyMotionState();

@@ -2,8 +2,8 @@
 
 A calm, sunlit, static web gallery with two collections:
 
-- **原作馆 · Original Artworks** — four real paintings and sculptures. Detail views show the work, title, type, artist, year, location, Chinese visual note, and source link.
-- **诗哲画馆 · AI Paintings** — eight AI oil-painting studies, each paired with one verified philosophy quote or poem.
+- **原作馆 · Original Artworks** — real paintings and sculptures. Detail views show the work, title, type, artist, year, location, Chinese visual note, and source link.
+- **诗哲画馆 · AI Paintings** — AI oil-painting studies, each paired with one verified philosophy quote or poem.
 
 The home view is a horizontal, museum-like carousel. Opening the centered work reveals a clipped, gently animated frame with a 3D oil-painting tilt. Optional background music is synthesized in the browser with the Web Audio API.
 
@@ -29,6 +29,7 @@ You can also open `index.html` directly, though a local server is more reliable 
 - Click a neighboring work to center it. Click the centered work to open the animated view.
 - In the detail view, move the pointer or touch the frame for a gentle 3D tilt, varnish sheen, and floating atmosphere.
 - Use **Pause animation**, or press **Esc** / **Back to gallery** to return.
+- In a detail view, **Remove · 移除** hides that work in this browser only. The choice is stored in `localStorage`, so it stays hidden after refresh and does not need a GitHub login. **Restore removed · 恢复已移除** brings hidden works back. To remove an asset from the repository itself, delete its entry and image files in a pull request.
 - Use **BGM · 音乐** in the top bar to fade in or out the ambient music. It starts off, and the setting stays while you switch galleries or open a work.
 - If the system setting `prefers-reduced-motion` is on, the gallery starts with animation paused.
 
@@ -37,7 +38,7 @@ You can also open `index.html` directly, though a local server is more reliable 
 ```text
 index.html          Gallery page
 styles.css          Sunlit museum styling
-app.js              Two galleries, carousel, detail view, 3D tilt, and canvas atmospheres
+app.js              Two galleries, carousel, detail view, local hide/restore, 3D tilt, and canvas atmospheres
 audio.js            Web Audio ambient music
 data/artworks.js    Original and AI collections
 images/             Full-resolution artwork images
