@@ -1,6 +1,11 @@
 # Sunlit Gallery · 日光画廊
 
-A calm, sunlit, static web gallery of six paintings and sculptures. The home view is a horizontal, museum-like carousel. Opening the centered work reveals a gentle animated view with a short Chinese note, a verified philosophical quote, and a verified poem where those texts belong to the piece.
+A calm, sunlit, static web gallery with two collections:
+
+- **原作馆 · Original Artworks** — four real paintings and sculptures. Detail views show the work, title, type, artist, year, location, Chinese visual note, and source link.
+- **诗哲画馆 · AI Paintings** — eight AI oil-painting studies, each paired with one verified philosophy quote or poem.
+
+The home view is a horizontal, museum-like carousel. Opening the centered work reveals a clipped, gently animated frame with a 3D oil-painting tilt. Optional background music is synthesized in the browser with the Web Audio API.
 
 No build step is required.
 
@@ -18,10 +23,13 @@ You can also open `index.html` directly, though a local server is more reliable 
 
 ## What you can do
 
+- Switch between **原作馆 · Original Artworks** and **诗哲画馆 · AI Paintings** with the segmented control at the top.
 - Swipe, drag, use the previous/next buttons, a trackpad, or the left/right arrow keys to move through the carousel.
 - The centered work stays sharp and still. Neighboring works are softly blurred and scaled down.
 - Click a neighboring work to center it. Click the centered work to open the animated view.
-- In the animated view, use **Pause animation**, or press **Esc** / **Back to gallery** to return.
+- In the detail view, move the pointer or touch the frame for a gentle 3D tilt, varnish sheen, and floating atmosphere.
+- Use **Pause animation**, or press **Esc** / **Back to gallery** to return.
+- Use **BGM · 音乐** in the top bar to fade in or out the ambient music. It starts off, and the setting stays while you switch galleries or open a work.
 - If the system setting `prefers-reduced-motion` is on, the gallery starts with animation paused.
 
 ## Project layout
@@ -29,8 +37,9 @@ You can also open `index.html` directly, though a local server is more reliable 
 ```text
 index.html          Gallery page
 styles.css          Sunlit museum styling
-app.js              Carousel, detail view, and canvas atmospheres
-data/artworks.js    Artwork metadata, notes, quotes, and poems
+app.js              Two galleries, carousel, detail view, 3D tilt, and canvas atmospheres
+audio.js            Web Audio ambient music
+data/artworks.js    Original and AI collections
 images/             Full-resolution artwork images
 images/thumbs/      Smaller previews for the carousel
 ```
@@ -39,41 +48,9 @@ images/thumbs/      Smaller previews for the carousel
 
 1. Copy the full image into `images/` with a clean filename, for example `images/new-work.jpg`.
 2. Optionally make a smaller preview in `images/thumbs/` with the same filename.
-3. Add an object to the `window.ARTWORKS` array in `data/artworks.js`.
+3. Add an object to `window.GALLERIES.originals.works` or `window.GALLERIES.ai.works` in `data/artworks.js`.
 
-Minimal example:
-
-```js
-{
-  id: "new-work",
-  title: "New Work",
-  titleZh: "新作",
-  type: "Oil painting · 油画",
-  artist: "Artist Name",
-  year: "1900",
-  location: "Museum, City",
-  image: "images/new-work.jpg",
-  thumb: "images/thumbs/new-work.jpg",
-  atmosphere: "clouds", // sea | rays | petals | silver | clouds | pollen
-  note: "中文短注。",
-  link: "https://example.com/source",
-  philosophy: {
-    attribution: "Author, Work, Year",
-    en: "Verified English quotation.",
-    zh: "经核对的中文译文。",
-  },
-  poem: {
-    author: "Poet",
-    title: "Poem Title",
-    year: "1900",
-    originalLang: "en",
-    original: ["First line.", "Second line."],
-    link: "https://example.com/poem",
-  },
-}
-```
-
-Use only verified quotations and poems. If a field does not apply, omit it.
+Use only verified quotations and poems. Original artworks should omit philosophy and poem fields. AI paintings should include either `philosophy` or `poem`, not both.
 
 If you skip thumbnails, set `thumb` to the same path as `image`.
 
@@ -89,4 +66,4 @@ Because this is a static site with relative paths, it works both at a domain roo
 
 ## Artwork sources
 
-Each detail view links to the artwork or poem source supplied with the collection. Quotations and poems are stored exactly as verified for this gallery.
+Each original detail view links to the artwork source. AI painting detail views link to poem sources where a public text is available. Quotations and poems are stored exactly as verified for this gallery.
