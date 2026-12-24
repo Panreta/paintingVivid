@@ -56,7 +56,7 @@
           诗哲画馆 · AI Paintings
         </button>
       </div>
-      <p class="lede" id="gallery-lede">四件原作，静静排开。左右滑动，点开一幅，看清画面本身。</p>
+      <p class="lede" id="gallery-lede">左右滑动，点开一幅，静看画面本身。</p>
     </header>
 
     <main id="gallery" class="gallery" aria-label="Horizontal artwork gallery">
@@ -79,6 +79,9 @@
 
       <div class="dots" id="dots" role="tablist" aria-label="Artwork index"></div>
       <p class="hint">Swipe, drag, or use arrow keys · 滑动、拖动或使用方向键</p>
+      <button class="restore-link" id="restore-removed" type="button" hidden>
+        Restore removed · 恢复已移除
+      </button>
     </main>
 
     <section
@@ -122,7 +125,21 @@
           </div>
         </div>
 
-        <article class="detail-copy" id="detail-copy"></article>
+        <div class="detail-side">
+          <article class="detail-copy" id="detail-copy"></article>
+          <div class="remove-panel">
+            <button class="text-btn quiet-btn" id="remove-artwork" type="button">
+              Remove · 移除
+            </button>
+            <div class="remove-confirm" id="remove-confirm" hidden>
+              <p>Hide this work in this browser only? · 仅在此浏览器中隐藏？</p>
+              <div class="remove-confirm-actions">
+                <button class="text-btn" id="cancel-remove" type="button">Keep · 保留</button>
+                <button class="text-btn" id="confirm-remove" type="button">Hide · 隐藏</button>
+              </div>
+            </div>
+          </div>
+        </div>
       </div>
     </section>
 

@@ -2,7 +2,7 @@ window.GALLERIES = {
   originals: {
     id: "originals",
     label: "原作馆 · Original Artworks",
-    lede: "四件原作，静静排开。左右滑动，点开一幅，看清画面本身。",
+    lede: "左右滑动，点开一幅，静看画面本身。",
     works: [
       {
         id: "sorolla-walk-on-the-beach",
@@ -65,7 +65,7 @@ window.GALLERIES = {
   ai: {
     id: "ai",
     label: "诗哲画馆 · AI Paintings",
-    lede: "八幅诗哲习作。每一幅只配一句哲思，或一首诗。",
+    lede: "每一幅，只配一句哲思，或一首诗。",
     works: [
       {
         id: "camus-invincible-summer",
