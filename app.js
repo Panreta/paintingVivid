@@ -342,6 +342,9 @@
     if (art.note) {
       bits.push(`<p class="note">${escapeHtml(art.note)}</p>`);
     }
+    if (art.noteEn) {
+      bits.push(`<p class="note note-en">${escapeHtml(art.noteEn)}</p>`);
+    }
     if (art.inspiredBy) {
       bits.push(`<p class="inspired">${escapeHtml(art.inspiredBy)}</p>`);
     }

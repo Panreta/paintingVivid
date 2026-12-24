@@ -642,6 +642,13 @@ body.detail-open .header-bar .bgm-btn {
   line-height: 1.85;
 }
 
+.note-en {
+  margin-top: -0.45rem;
+  color: var(--muted);
+  font-size: 0.95rem;
+  line-height: 1.75;
+}
+
 .inspired {
   margin: 0.8rem 0 0.4rem;
   color: var(--muted);
