@@ -2,7 +2,7 @@
 
 A calm, sunlit, static web gallery with two collections:
 
-- **原作馆 · Original Artworks** — real paintings and sculptures. Detail views show the work, title, type, artist, year, location, Chinese visual note, and source link.
+- **原作馆 · Original Artworks** — real paintings and sculptures. Detail views show the work, title, type, artist, year, location, a short English visual note with the Chinese note beside it, and source link.
 - **诗哲画馆 · AI Paintings** — AI oil-painting studies, each paired with one verified philosophy quote or poem.
 
 The home view is a horizontal, museum-like carousel. Opening the centered work reveals a clipped, gently animated frame with a 3D oil-painting tilt. Optional background music is synthesized in the browser with the Web Audio API.
