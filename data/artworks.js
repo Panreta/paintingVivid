@@ -3,6 +3,7 @@ window.GALLERIES = {
     id: "originals",
     label: "原作馆 · Original Artworks",
     lede: "左右滑动，点开一幅，静看画面本身。",
+    ledeEn: "Swipe through and open a work to look quietly at the painting itself.",
     works: [
       {
         id: "sorolla-walk-on-the-beach",
@@ -16,6 +17,7 @@ window.GALLERIES = {
         thumb: "images/thumbs/sorolla-walk-on-the-beach-1909.jpg",
         atmosphere: "sea",
         note: "画面里是索罗亚的妻子克洛蒂尔德和长女玛丽亚，两人穿着白裙走在瓦伦西亚的海滩上，海风把轻纱和裙摆吹得飘起来。画家用大片的白、浅蓝和暖沙色，把地中海的阳光和风直接画进了这幅接近真人大小的画里，明亮又轻快。",
+        noteEn: "Sorolla’s wife, Clotilde, and their eldest daughter, María, walk the Valencia beach in white dresses, the sea wind lifting their veils and skirts. Broad passages of white, pale blue, and warm sand bring Mediterranean sunlight and wind into this nearly life-size painting, bright and light.",
         link: "https://en.wikipedia.org/wiki/Walk_on_the_Beach",
       },
       {
@@ -30,6 +32,7 @@ window.GALLERIES = {
         thumb: "images/thumbs/winged-victory-of-samothrace-louvre.jpg",
         atmosphere: "rays",
         note: "胜利女神尼刻迎着海风落在船头形的底座上，双翼向后舒展，薄薄的衣褶被风贴在身上、向后翻卷，让大理石看起来像正在向前冲。她虽然没有了头和双臂，但站在明亮的天光下，依然昂扬、开阔。",
+        noteEn: "Nike, the goddess of victory, meets the sea wind on a ship-prow base, her wings spread behind her. Thin folds of drapery cling to her body and stream backward, so the marble seems to surge forward. Though her head and arms are gone, she still stands open and uplifted in the bright daylight.",
         link: "https://www.louvre.fr/en/oeuvre-notices/winged-victory-samothrace",
       },
       {
@@ -44,6 +47,7 @@ window.GALLERIES = {
         thumb: "images/thumbs/monet-woman-with-a-parasol-1875.jpg",
         atmosphere: "petals",
         note: "莫奈从低处仰望，把妻子卡米耶画在翻涌着白云的蓝天下。夏日的风吹起她的面纱和白裙，身后的儿子让站在开满小黄花的草坡上。阳光从她背后照来，绿伞内侧透出温润的翠色，白裙子上带着天蓝和暖黄的反光，整幅画明亮又轻盈。",
+        noteEn: "Monet looks up from below and places his wife, Camille, against a blue sky of rolling white clouds. A summer wind lifts her veil and white dress, while their son Jean stands behind her on a slope of small yellow flowers. Sunlight comes from behind her, the inside of the green parasol glows a warm emerald, and her white dress catches sky-blue and warm-yellow reflections, so the whole painting feels bright and light.",
         link: "https://www.nga.gov/artworks/61379-woman-parasol-madame-monet-and-her-son",
       },
       {
@@ -58,6 +62,7 @@ window.GALLERIES = {
         thumb: "images/thumbs/the-kelpies.jpg",
         atmosphere: "silver",
         note: "这两座不锈钢马首各高 30 米，每座重约 300 吨，是世界上最大的马形雕塑。它们以苏格兰的克莱兹代尔挽马为原型，也借用了传说中的水马“凯尔皮”，纪念从前在运河上拉船、在田地里劳作的马匹。镂空的钢板在阳光下闪着银色的光，虽然体量巨大，看起来却轻盈又有生气。",
+        noteEn: "These two stainless-steel horse heads each stand 30 metres tall and weigh about 300 tonnes, the largest equine sculptures in the world. Modeled on Scotland’s Clydesdale draught horses and drawing on the legendary water-horse kelpie, they honor the horses that once pulled boats along the canals and worked the fields. The open steel plates flash silver in the sunlight, and despite their great size they look light and alive.",
         link: "https://en.wikipedia.org/wiki/The_Kelpies",
       },
       {
@@ -81,6 +86,7 @@ window.GALLERIES = {
     id: "ai",
     label: "诗哲画馆 · AI Paintings",
     lede: "每一幅，只配一句哲思，或一首诗。",
+    ledeEn: "Each painting is paired with a single philosophical thought or poem.",
     works: [
       {
         id: "camus-invincible-summer",
@@ -249,6 +255,7 @@ window.GALLERIES = {
         thumb: "images/thumbs/emerson-blithe-air.jpg",
         atmosphere: "clouds",
         note: "站在裸露的金色大地和草坡上，抬头望向被微风与日光充满的辽阔蓝天，让一切狭隘的自我散进无垠的空间里。",
+        noteEn: "Standing on the bare golden ground and grassy slope, one looks up into a wide blue sky filled with breeze and daylight, and every narrow sense of self dissolves into boundless space.",
         inspiredBy: "Inspired by the study of The Kelpies · 灵感来自《凯尔皮》",
         philosophy: {
           attribution: "Ralph Waldo Emerson, Nature, 1836, Ch. I",
@@ -268,6 +275,7 @@ window.GALLERIES = {
         thumb: "images/thumbs/whitman-stallion.jpg",
         atmosphere: "pollen",
         note: "按照诗里的描写画的雄马：高昂的前额、警觉的双耳、闪亮的眼睛、发亮的栗色皮毛，以及掠过花草地的长尾。",
+        noteEn: "A stallion painted from the poem’s description: a high forehead, alert ears, sparkling eyes, a glossy chestnut coat, and a long tail sweeping over the flowering grass.",
         inspiredBy: "Inspired by the study of The Kelpies · 灵感来自《凯尔皮》",
         poem: {
           author: "Walt Whitman",
