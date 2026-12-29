@@ -21,12 +21,17 @@
   const ledeEl = document.getElementById("gallery-lede");
   const modeButtons = [...document.querySelectorAll(".mode-btn")];
   const restoreBtn = document.getElementById("restore-removed");
+  const editBtn = document.getElementById("edit-artwork");
   const removeBtn = document.getElementById("remove-artwork");
   const removeConfirm = document.getElementById("remove-confirm");
   const cancelRemoveBtn = document.getElementById("cancel-remove");
   const confirmRemoveBtn = document.getElementById("confirm-remove");
   const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
   const HIDDEN_KEY = "paintingVivid.hiddenArtworks";
+  const ARTWORKS_SOURCE = "data/artworks.js";
+  const ARTWORKS_EDIT_URL =
+    "https://github.com/Panreta/paintingVivid/edit/main/data/artworks.js";
+  let editLookupToken = 0;
 
   let galleryId = "originals";
   let artworks = [];
@@ -40,6 +45,7 @@
   let motionPaused = reduceMotion.matches;
   let atmosphere = null;
   let lastFocus = null;
+  let hideDetailTimer = 0;
   const tilt = { tx: 0, ty: 0, cx: 0, cy: 0, raf: 0, hovering: false };
 
   function slideEls() {
@@ -345,15 +351,6 @@
     if (art.note) {
       bits.push(`<p class="note note-zh">${escapeHtml(art.note)}</p>`);
     }
-    if (art.noteEn) {
-      bits.push(`<p class="note note-en">${escapeHtml(art.noteEn)}</p>`);
-    }
-    if (art.noteEn) {
-      bits.push(`<p class="note note-en">${escapeHtml(art.noteEn)}</p>`);
-    }
-    if (art.noteEn) {
-      bits.push(`<p class="note note-en">${escapeHtml(art.noteEn)}</p>`);
-    }
     if (art.inspiredBy) {
       bits.push(`<p class="inspired">${escapeHtml(art.inspiredBy)}</p>`);
     }
@@ -403,6 +400,37 @@
     }
 
     detailCopy.innerHTML = bits.join("");
+  }
+
+  function artworkEditUrl(line) {
+    return line ? `${ARTWORKS_EDIT_URL}#L${line}` : ARTWORKS_EDIT_URL;
+  }
+
+  function findArtworkSourceLine(source, workId) {
+    const needle = `id: "${workId}"`;
+    const lines = String(source).split(/\r?\n/);
+    for (let i = 0; i < lines.length; i += 1) {
+      if (lines[i].includes(needle)) return i + 1;
+    }
+    return 0;
+  }
+
+  async function updateEditLink(art) {
+    if (!editBtn || !art) return;
+    const token = ++editLookupToken;
+    editBtn.href = artworkEditUrl(0);
+    try {
+      const response = await fetch(
+        `${ARTWORKS_SOURCE}?v=${Date.now()}`,
+        { cache: "no-store" }
+      );
+      if (!response.ok) return;
+      const source = await response.text();
+      if (token !== editLookupToken) return;
+      editBtn.href = artworkEditUrl(findArtworkSourceLine(source, art.id));
+    } catch {
+      /* Keep the fallback editor URL when the source file cannot be read. */
+    }
   }
 
   function updateMotionButton() {
@@ -484,7 +512,9 @@
       if (atmosphere) atmosphere.resize();
     };
     renderDetailCopy(art);
+    updateEditLink(art);
     setRemoveConfirm(false);
+    window.clearTimeout(hideDetailTimer);
     detail.hidden = false;
     resetDetailScroll();
     resetTilt(true);
@@ -510,7 +540,8 @@
     resetTilt(true);
     setRemoveConfirm(false);
     document.body.classList.remove("detail-open");
-    window.setTimeout(() => {
+    window.clearTimeout(hideDetailTimer);
+    hideDetailTimer = window.setTimeout(() => {
       if (!detail.classList.contains("is-open")) detail.hidden = true;
     }, 420);
     history.replaceState(null, "", `#${galleryId}`);

@@ -29,6 +29,7 @@ You can also open `index.html` directly, though a local server is more reliable 
 - Click a neighboring work to center it. Click the centered work to open the animated view.
 - In the detail view, move the pointer or touch the frame for a gentle 3D tilt, varnish sheen, and floating atmosphere.
 - Use **Pause animation**, or press **Esc** / **Back to gallery** to return.
+- In a detail view, **Edit · 编辑** opens GitHub’s web editor for that work’s entry in `data/artworks.js` on `main`. Saving there uses the owner’s GitHub login, commits to `main`, and redeploys Pages. No token or backend is required.
 - In a detail view, **Remove · 移除** hides that work in this browser only. The choice is stored in `localStorage`, so it stays hidden after refresh and does not need a GitHub login. **Restore removed · 恢复已移除** brings hidden works back. To remove an asset from the repository itself, delete its entry and image files in a pull request.
 - Use **BGM · 音乐** in the top bar to fade in or out the ambient music. It starts off, and the setting stays while you switch galleries or open a work.
 - If the system setting `prefers-reduced-motion` is on, the gallery starts with animation paused.
@@ -38,7 +39,7 @@ You can also open `index.html` directly, though a local server is more reliable 
 ```text
 index.html          Gallery page
 styles.css          Sunlit museum styling
-app.js              Two galleries, carousel, detail view, local hide/restore, 3D tilt, and canvas atmospheres
+app.js              Two galleries, carousel, detail view, per-work GitHub edit link, local hide/restore, 3D tilt, and canvas atmospheres
 audio.js            Web Audio ambient music
 data/artworks.js    Original and AI collections
 images/             Full-resolution artwork images

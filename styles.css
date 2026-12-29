@@ -597,9 +597,20 @@ body.detail-open .header-bar .bgm-btn {
   padding: 0.4rem 0.2rem 0.2rem;
 }
 
+.owner-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.85rem;
+}
+
 .quiet-btn {
   color: var(--muted);
   font-size: 0.82rem;
+}
+
+a.quiet-btn {
+  text-decoration: none;
 }
 
 .remove-confirm {
